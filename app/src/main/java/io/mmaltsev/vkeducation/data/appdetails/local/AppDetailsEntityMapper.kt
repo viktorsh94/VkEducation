@@ -12,7 +12,7 @@ class AppDetailsEntityMapper {
         ageRating = domain.ageRating,
         size = domain.size,
         iconUrl = domain.iconUrl,
-        screenshots = null,
+        screenshots = domain.screenshotUrlList?.joinToString(SCREENSHOTS_SEPARATOR),
         description = domain.description
     )
 
@@ -24,7 +24,14 @@ class AppDetailsEntityMapper {
         ageRating = entity.ageRating,
         size = entity.size,
         iconUrl = entity.iconUrl,
-        screenshotUrlList = null,
+        screenshotUrlList = entity.screenshots
+            ?.split(SCREENSHOTS_SEPARATOR)
+            ?.filter { it.isNotBlank() }
+            ?.takeIf { it.isNotEmpty() },
         description = entity.description
     )
+
+    private companion object {
+        const val SCREENSHOTS_SEPARATOR = "\n"
+    }
 }
