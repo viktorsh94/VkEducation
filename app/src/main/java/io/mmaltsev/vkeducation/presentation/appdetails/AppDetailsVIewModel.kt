@@ -59,12 +59,13 @@ class AppDetailsViewModel @Inject constructor(
             try {
                 val similarApps = getSimilarAppsUseCase()
                 getAppDetailsUseCase("fa2e31b8-1234-4cf7-9914-108a170a1b01").collect { appDetails ->
-                    val currentState = _state.value
+                    val previousContent = _state.value as? AppDetailsState.Content
                     _state.value = AppDetailsState.Content(
                         appDetails = appDetails,
                         similarApps = similarApps,
-                        descriptionCollapsed = (currentState as? AppDetailsState.Content)
-                            ?.descriptionCollapsed ?: false,
+                        descriptionCollapsed = previousContent?.descriptionCollapsed ?: false,
+                        screenshotViewer = previousContent?.screenshotViewer
+                            ?.takeIf { it.screenshotUrlList == appDetails.screenshotUrlList.orEmpty() },
                     )
                 }
             } catch (e: CancellationException) {
@@ -72,6 +73,54 @@ class AppDetailsViewModel @Inject constructor(
             } catch (e: Exception) {
                 _state.value = AppDetailsState.Error
                 Log.e("AppDetailsViewModel", "Failed to load app details", e)
+            }
+        }
+    }
+
+    fun openScreenshot(index: Int) {
+        _state.update { currentState ->
+            if (currentState is AppDetailsState.Content) {
+                val viewerState = ScreenshotViewerState.create(
+                    screenshotUrlList = currentState.appDetails.screenshotUrlList.orEmpty(),
+                    index = index,
+                )
+                if (viewerState != null) {
+                    currentState.copy(screenshotViewer = viewerState)
+                } else {
+                    currentState
+                }
+            } else {
+                currentState
+            }
+        }
+    }
+
+    fun closeScreenshot() {
+        _state.update { currentState ->
+            if (currentState is AppDetailsState.Content) {
+                currentState.copy(screenshotViewer = null)
+            } else {
+                currentState
+            }
+        }
+    }
+
+    fun showPreviousScreenshot() {
+        _state.update { currentState ->
+            if (currentState is AppDetailsState.Content) {
+                currentState.copy(screenshotViewer = currentState.screenshotViewer?.previous())
+            } else {
+                currentState
+            }
+        }
+    }
+
+    fun showNextScreenshot() {
+        _state.update { currentState ->
+            if (currentState is AppDetailsState.Content) {
+                currentState.copy(screenshotViewer = currentState.screenshotViewer?.next())
+            } else {
+                currentState
             }
         }
     }

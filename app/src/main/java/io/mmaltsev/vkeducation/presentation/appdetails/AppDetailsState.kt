@@ -12,5 +12,6 @@ sealed interface AppDetailsState {
         val appDetails: AppDetails,
         val similarApps: List<SimilarApp>,
         val descriptionCollapsed: Boolean,
+        val screenshotViewer: ScreenshotViewerState? = null,
     ) : AppDetailsState
 }

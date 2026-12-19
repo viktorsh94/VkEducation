@@ -1,5 +1,6 @@
 package io.mmaltsev.vkeducation.presentation.appdetails
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +26,7 @@ import io.mmaltsev.vkeducation.presentation.theme.VkEducationTheme
 fun ScreenshotsList(
     screenshotUrlList: List<String>,
     contentPadding: PaddingValues,
+    onScreenshotClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -41,11 +43,16 @@ fun ScreenshotsList(
         ) { index ->
             AsyncImage(
                 model = screenshotUrlList[index],
-                contentDescription = null,
+                contentDescription = stringResource(
+                    R.string.screenshot_viewer_image_description,
+                    index + 1,
+                    screenshotUrlList.size,
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
                     .clip(RoundedCornerShape(8.dp))
+                    .clickable { onScreenshotClick(index) }
             )
         }
     }
@@ -63,6 +70,7 @@ private fun Preview() {
                 "https://static.rustore.ru/imgproxy/TjeurtC7BczOVJt74XhjGYuQnG1l4rx6zpDqyMb00GY/preset:web_scr_lnd_335/plain/https://static.rustore.ru/apk/393868735/content/SCREENSHOT/08318f76-7a9c-43aa-b4a7-1aa878d00861.jpg@webp",
             ),
             contentPadding = PaddingValues(horizontal = 16.dp),
+            onScreenshotClick = {},
         )
     }
 }

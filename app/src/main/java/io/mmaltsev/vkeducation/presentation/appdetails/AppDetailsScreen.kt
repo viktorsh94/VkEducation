@@ -1,5 +1,6 @@
 package io.mmaltsev.vkeducation.presentation.appdetails
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,11 @@ fun AppDetailsScreen() {
     val events = viewModel.events
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val isScreenshotViewerOpen = (state as? AppDetailsState.Content)?.screenshotViewer != null
+
+    BackHandler(enabled = isScreenshotViewerOpen) {
+        viewModel.closeScreenshot()
+    }
 
     ObserveEvents(
         events = events,
@@ -59,32 +65,46 @@ fun AppDetailsScreen() {
             }
 
             is AppDetailsState.Content -> {
-                AppDetailsContent(
-                    content = currentState,
-                    onBackClick = {
-                        // TODO: Открыть предыдущий экран через Jetpack Navigation
-                        viewModel.showUnderDevelopmentMessage()
-                    },
-                    onShareClick = {
-                        viewModel.showUnderDevelopmentMessage()
-                    },
-                    onInstallClick = {
-                        viewModel.showUnderDevelopmentMessage()
-                    },
-                    onReadMoreClick = {
-                        viewModel.collapseDescription()
-                    },
-                    onSimilarAppDownloadClick = {
-                        viewModel.showUnderDevelopmentMessage()
-                    },
-                    onDeveloperClick = {
-                        viewModel.showUnderDevelopmentMessage()
-                    },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .safeDrawingPadding()
-                        .padding(contentPadding),
-                )
+                val screenshotViewer = currentState.screenshotViewer
+                if (screenshotViewer != null) {
+                    ScreenshotViewer(
+                        state = screenshotViewer,
+                        onCloseClick = { viewModel.closeScreenshot() },
+                        onPreviousClick = { viewModel.showPreviousScreenshot() },
+                        onNextClick = { viewModel.showNextScreenshot() },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    AppDetailsContent(
+                        content = currentState,
+                        onBackClick = {
+                            // TODO: Открыть предыдущий экран через Jetpack Navigation
+                            viewModel.showUnderDevelopmentMessage()
+                        },
+                        onShareClick = {
+                            viewModel.showUnderDevelopmentMessage()
+                        },
+                        onInstallClick = {
+                            viewModel.showUnderDevelopmentMessage()
+                        },
+                        onReadMoreClick = {
+                            viewModel.collapseDescription()
+                        },
+                        onSimilarAppDownloadClick = {
+                            viewModel.showUnderDevelopmentMessage()
+                        },
+                        onDeveloperClick = {
+                            viewModel.showUnderDevelopmentMessage()
+                        },
+                        onScreenshotClick = { index ->
+                            viewModel.openScreenshot(index)
+                        },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeDrawingPadding()
+                            .padding(contentPadding),
+                    )
+                }
             }
         }
     }
