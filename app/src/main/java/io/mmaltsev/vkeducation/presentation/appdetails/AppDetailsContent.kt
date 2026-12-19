@@ -29,10 +29,12 @@ fun AppDetailsContent(
     onReadMoreClick: () -> Unit,
     onDeveloperClick: () -> Unit,
     onSimilarAppDownloadClick: (SimilarApp) -> Unit,
+    onScreenshotClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val appDetails = content.appDetails
     val descriptionCollapsed = content.descriptionCollapsed
+    val screenshotUrlList = appDetails.screenshotUrlList.orEmpty()
 
     Column(modifier.verticalScroll(rememberScrollState())) {
         Toolbar(
@@ -59,11 +61,14 @@ fun AppDetailsContent(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
-        ScreenshotsList(
-            screenshotUrlList = listOf("1", "2", "3"),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-        )
+        if (screenshotUrlList.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            ScreenshotsList(
+                screenshotUrlList = screenshotUrlList,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                onScreenshotClick = onScreenshotClick,
+            )
+        }
         Spacer(Modifier.height(12.dp))
         AppDescription(
             description = appDetails.description,
@@ -126,6 +131,7 @@ private fun Preview() {
             onInstallClick = {},
             onDeveloperClick = {},
             onSimilarAppDownloadClick = {},
+            onScreenshotClick = {},
             modifier = Modifier.fillMaxSize(),
         )
     }
